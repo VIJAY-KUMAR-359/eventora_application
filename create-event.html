@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Event</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body style="background-image: url(logo.png); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="form-container" style="background-color: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+        <h1>Create New Event</h1>
+        <form id="eventForm">
+            <label for="title">Event Title</label>
+            <input type="text" id="title" required />
+
+            <label for="venue">Venue</label>
+            <input type="text" id="venue" required />
+
+            <label for="date">Date</label>
+            <input type="date" id="date" required />
+
+            <label for="time">Time</label>
+            <input type="time" id="time" required />
+
+            <label for="description">Description</label>
+            <textarea id="description" rows="4" required></textarea>
+
+            <label for="organizer">Organizer Name</label>
+            <input type="text" id="organizer" required />
+
+            <label for="contact">Contact Info (Email/Phone)</label>
+            <input type="text" id="contact" required />
+
+            <label for="poster">Upload Poster</label>
+            <input type="file" id="poster" accept="image/*" required />
+
+            <button type="submit">Create Event</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("eventForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById("poster");
+            const file = fileInput.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+                    const posterDataUrl = event.target.result;
+
+                    const title = document.getElementById("title").value;
+                    const venue = document.getElementById("venue").value;
+                    const date = document.getElementById("date").value;
+                    const time = document.getElementById("time").value;
+                    const description = document.getElementById("description").value;
+                    const organizer = document.getElementById("organizer").value;
+                    const contact = document.getElementById("contact").value;
+                    const userEmail = (localStorage.getItem("userEmail") || "").trim();
+
+                    const events = JSON.parse(localStorage.getItem("events")) || [];
+
+                    events.push({
+                        title: title,
+                        venue: venue,
+                        date: date,
+                        time: time,
+                        description: description,
+                        organizer: organizer,
+                        contact: contact,
+                        createdBy: userEmail,
+                        participants: [],
+                        poster: posterDataUrl
+                    });
+
+                    localStorage.setItem("events", JSON.stringify(events));
+                    alert("✅ Event created!");
+                    document.getElementById("eventForm").reset();
+                    localStorage.setItem("eventCreated", "true");
+                    window.location.href = "index.html";
+                };
+
+                reader.readAsDataURL(file);
+            } else {
+                alert("Please upload a poster image.");
+            }
+        });
+    </script>
+    <script>
+        if (localStorage.getItem("loggedIn") !== "true") {
+            alert("❌ Please log in first!");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eventora - Home</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+
+
+</head>
+
+<body>
+    <header class="responsive-header">
+        <div class="auth-links" id="navLinks">
+            <a href="index.html">Home</a> |
+            <a href="create-event.html">+ Create Event</a> |
+            <a href="my-events.html">My Events</a>
+            <a href="dashboard.html">Organizer Dashboard</a>
+
+            <a href="login.html">Login</a> |
+            <a href="register.html">Register</a>
+        </div>
+
+        <section class="home">
+            <table>
+
+                <tr>
+                    <td>
+                        <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br> <br></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="home-content">
+                            <h4> From Tech Talks and CodeBattles to Cultural Stages Talent Shows —
+                                <br><br>All Events, One Platform</h4>
+
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+
+
+
+
+
+    </header>
+    <div id="successMessage" style="display:none; background-color: #d4edda; color: #155724; padding: 10px; margin: 10px 0; border: 1px solid #c3e6cb; border-radius: 5px;">
+        ✅ Event created successfully!
+    </div>
+
+
+    <main>
+        <input type="text" id="searchBar" placeholder="Search events by title or venue..." onkeyup="searchEvents()" />
+
+        <div id="eventList" class="event-container">
+            <!-- Events will be rendered here -->
+        </div>
+
+    </main>
+
+    <script src="script.js">
+    </script>
+    <script>
+        function setupNav() {
+            const nav = document.getElementById("navLinks");
+            const loggedIn = localStorage.getItem("loggedIn");
+
+            if (loggedIn === "true") {
+                nav.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="create-event.html">+Create Event</a> |
+        <a href="my-events.html">My Events</a> |
+         <a href="dashboard.html">Organizer Dashboard</a> |
+        <a href="#" onclick="logout()"> Logout</a>
+      `;
+            } else {
+                nav.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="login.html">Login</a> |
+        <a href="register.html">Register</a>
+      `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("loggedIn");
+            localStorage.removeItem("userEmail");
+            alert("🚪 Logged out!");
+            window.location.href = "index.html";
+        }
+
+        // Call on load
+        setupNav();
+        // Show event created message if redirected from create-event
+        if (localStorage.getItem("eventCreated") === "true") {
+            const msgBox = document.getElementById("successMessage");
+            msgBox.style.display = "block";
+
+            // Clear the flag so it doesn't show again
+            localStorage.removeItem("eventCreated");
+
+            // Optional: auto-hide after 3 seconds
+            setTimeout(() => {
+                msgBox.style.display = "none";
+            }, 3000);
+        }
+    </script>
+
+</body>
+
+</html>

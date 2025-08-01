@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Event Management</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body style="background-image: url(logo.png); background-size: cover;
+    background-position: center;
+
+    background-repeat: no-repeat;">
+    <br><br><br><br><br><br><br><br><br>
+    <div class="form-container" style=" background-color: rgba(255, 255, 255, 0.2); /* semi-transparent */
+  backdrop-filter: blur(10px);               /* blur effect */
+  -webkit-backdrop-filter: blur(10px); ">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input type="email" id="email" required />
+
+            <label for="password">Password</label>
+            <input type="password" id="password" required />
+
+            <button type="submit">Login</button>
+            <p>Don't have an account? <a href="register.html" style="color: rgb(229, 12, 12);">Register here</a></p>
+        </form>
+    </div>
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+
+            // Simulate login
+            localStorage.setItem("loggedIn", "true");
+            localStorage.setItem("userEmail", email);
+
+            alert("✅ Login successful!");
+            window.location.href = "index.html";
+        });
+    </script>
+
+</body>
+
+</html>

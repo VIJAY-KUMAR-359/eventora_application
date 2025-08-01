@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organizer Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="responsive-header">
+        <h1>📋 Organizer Dashboard</h1>
+        <div class="auth-links" id="navLinks"></div>
+    </header>
+
+    <main>
+        <div id="dashboardEventList" class="event-container"></div>
+    </main>
+    <script>
+        if (localStorage.getItem("loggedIn") !== "true") {
+            alert("❌ Please login as organizer");
+            window.location.href = "login.html";
+        }
+
+        const loggedInUser = (localStorage.getItem("userEmail") || "").trim();
+
+        const allEvents = JSON.parse(localStorage.getItem("events")) || [];
+        const dashboardList = document.getElementById("dashboardEventList");
+
+        console.log("🔐 Logged-in user:", loggedInUser);
+        console.log("📦 All events:", allEvents);
+
+        function renderDashboard() {
+            const userEvents = allEvents
+                .map((event, index) => ({...event,
+                    _originalIndex: index
+                }))
+                .filter(e => e.createdBy === loggedInUser);
+
+            console.log("📌 User-created events:", userEvents);
+
+            if (userEvents.length === 0) {
+                dashboardList.innerHTML = "<p>You haven't created any events yet.</p>";
+                return;
+            }
+
+            dashboardList.innerHTML = "";
+            userEvents.forEach((event) => {
+                dashboardList.innerHTML += `
+          <div class="event-card" data-index="${event._originalIndex}">
+            <h2 contenteditable="true">${event.title}</h2>
+            <p><strong>Venue:</strong> <span contenteditable="true">${event.venue}</span></p>
+            <p><strong>Date:</strong> <span contenteditable="true">${event.date}</span></p>
+            <p><strong>Time:</strong> <span contenteditable="true">${event.time}</span></p>
+            <p><strong>Organizer:</strong> <span contenteditable="true">${event.organizer}</span></p>
+            <p><strong>Contact:</strong> <span contenteditable="true">${event.contact}</span></p>
+            <p><strong>Description:</strong> <span contenteditable="true">${event.description}</span></p>
+            <button onclick="saveEvent(this)">💾 Save</button>
+            <button onclick="deleteEvent(this)" style="background-color: red;">🗑️ Delete</button>
+          </div>
+        `;
+            });
+        }
+
+        function saveEvent(button) {
+            const card = button.closest(".event-card");
+            const index = parseInt(card.getAttribute("data-index"));
+
+            const updatedEvent = {
+                title: card.querySelector("h2").innerText,
+                venue: card.querySelector("span:nth-of-type(1)").innerText,
+                date: card.querySelector("span:nth-of-type(2)").innerText,
+                time: card.querySelector("span:nth-of-type(3)").innerText,
+                organizer: card.querySelector("span:nth-of-type(4)").innerText,
+                contact: card.querySelector("span:nth-of-type(5)").innerText,
+                description: card.querySelector("span:nth-of-type(6)").innerText,
+                createdBy: loggedInUser
+            };
+
+            const all = JSON.parse(localStorage.getItem("events")) || [];
+            all[index] = updatedEvent;
+            localStorage.setItem("events", JSON.stringify(all));
+            alert("✅ Event saved!");
+            renderDashboard();
+        }
+
+        function deleteEvent(button) {
+            const card = button.closest(".event-card");
+            const index = parseInt(card.getAttribute("data-index"));
+
+            if (confirm("Are you sure you want to delete this event?")) {
+                const all = JSON.parse(localStorage.getItem("events")) || [];
+                all.splice(index, 1);
+                localStorage.setItem("events", JSON.stringify(all));
+                alert("❌ Event deleted.");
+                renderDashboard();
+            }
+        }
+
+        function setupNav() {
+            const nav = document.getElementById("navLinks");
+            const loggedIn = localStorage.getItem("loggedIn");
+
+            if (loggedIn === "true") {
+                nav.innerHTML = `
+          <a href="index.html">Home</a> |
+          <a href="create-event.html">+Create Event</a> |
+          <a href="my-events.html"> My Events</a> |
+          <a href="dashboard.html">Organizer Dashboard</a> |
+          <a href="#" onclick="logout()">🚪 Logout</a>
+        `;
+            } else {
+                nav.innerHTML = `
+          <a href="index.html"> Home</a> |
+          <a href="login.html">Login</a> |
+          <a href="register.html">Register</a>
+        `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("loggedIn");
+            localStorage.removeItem("userEmail");
+            window.location.href = "index.html";
+        }
+
+        setupNav();
+        renderDashboard();
+    </script>
+
+
+
+</body>
+
+</html>
